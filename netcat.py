@@ -47,6 +47,9 @@ class NetCat:
                         break
                 if response:
                     print(response)
+                    if not sys.stdin.isatty():
+                        self.socket.close()
+                        sys.exit(0)
                     buffer = input('> ')
                     buffer += '\n'
                     self.socket.send(buffer.encode())
