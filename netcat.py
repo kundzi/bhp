@@ -11,9 +11,7 @@ def execute(cmd):
     cmd = cmd.strip()
     if not cmd:
         return
-    output = subprocess.check_output(
-        shlex.split(cmd), stderr=subprocess.STDOUT
-    )
+    output = subprocess.check_output(shlex.split(cmd), stderr=subprocess.STDOUT)
     return output.decode()
 
 
@@ -38,7 +36,7 @@ class NetCat:
         try:
             while True:
                 recv_len = 1
-                response = ''
+                response = ""
                 while recv_len:
                     data = self.socket.recv(4096)
                     recv_len = len(data)
@@ -50,12 +48,12 @@ class NetCat:
                     if not sys.stdin.isatty():
                         self.socket.close()
                         sys.exit(0)
-                    buffer = input('> ')
-                    buffer += '\n'
+                    buffer = input("> ")
+                    buffer += "\n"
                     self.socket.send(buffer.encode())
 
         except KeyboardInterrupt:
-            print('User terminated.')
+            print("User terminated.")
             self.socket.close()
             sys.exit()
 
@@ -64,9 +62,7 @@ class NetCat:
         self.socket.listen(5)
         while True:
             client_socket, _ = self.socket.accept()
-            client_thread = threading.Thread(
-                target=self.handle, args=(client_socket,)
-            )
+            client_thread = threading.Thread(target=self.handle, args=(client_socket,))
             client_thread.start()
 
     def handle(self, client_socket):
@@ -75,7 +71,7 @@ class NetCat:
             client_socket.send(output.encode())
 
         elif self.args.upload:
-            file_buffer = b''
+            file_buffer = b""
             while True:
                 data = client_socket.recv(4096)
                 if data:
@@ -83,55 +79,51 @@ class NetCat:
                 else:
                     break
 
-            with open(self.args.upload, 'wb') as f:
+            with open(self.args.upload, "wb") as f:
                 f.write(file_buffer)
 
-            message = f'Successfully saved file to {self.args.upload}'
+            message = f"Successfully saved file to {self.args.upload}"
             client_socket.send(message.encode())
 
         elif self.args.command:
-            cmd_buffer = b''
+            cmd_buffer = b""
             while True:
                 try:
-                    client_socket.send(b'BHP:#> ')
-                    while '\n' not in cmd_buffer.decode():
+                    client_socket.send(b"BHP:#> ")
+                    while "\n" not in cmd_buffer.decode():
                         cmd_buffer += client_socket.recv(64)
                     response = execute(cmd_buffer.decode())
                     if response:
                         client_socket.send(response.encode())
-                    cmd_buffer = b''
+                    cmd_buffer = b""
                 except Exception as e:
-                    print(f'server killed: {e}')
+                    print(f"server killed: {e}")
                     self.socket.close()
                     sys.exit()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
-        description='BHP Net Tool',
+        description="BHP Net Tool",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=textwrap.dedent(
-            '''Example:
+        epilog=textwrap.dedent("""Example:
             netcat.py -t 192.168.1.108 -p 5555 -l -c # shell
             netcat.py -t 192.168.1.108 -p 5555 -l -u=file_to_upload.txt
             netcat.py -t 192.168.1.108 -p 5555 -l -e="cat /etc/passwd" # execute a command
             echo 'ABC' | netcat.py -t 192.168.1.108 -p135 # send text to server
             netcat.py -t 192.168.1.108 -p 5555 # connect to server
-            ''')
+            """),
     )
-    parser.add_argument('-c', '--command',
-                        action='store_true', help='command shell')
-    parser.add_argument('-e', '--execute', help='execute specified command')
-    parser.add_argument('-l', '--listen', action='store_true', help='listen')
-    parser.add_argument('-p', '--port', type=int,
-                        help='specified port', default=5555)
-    parser.add_argument('-t', '--target', help='specified IP',
-                        default='192.168.1.203')
-    parser.add_argument('-u', '--upload', help='upload file')
+    parser.add_argument("-c", "--command", action="store_true", help="command shell")
+    parser.add_argument("-e", "--execute", help="execute specified command")
+    parser.add_argument("-l", "--listen", action="store_true", help="listen")
+    parser.add_argument("-p", "--port", type=int, help="specified port", default=5555)
+    parser.add_argument("-t", "--target", help="specified IP", default="192.168.1.203")
+    parser.add_argument("-u", "--upload", help="upload file")
     args = parser.parse_args()
     if args.listen:
-        buffer = ''
+        buffer = ""
     else:
         buffer = sys.stdin.read()
 
